@@ -1,0 +1,61 @@
+project:
+  name: "Empirical Volatility Dynamics"
+  version: "1.0.0"
+
+data:
+  default_asset: "SPY"
+  assets:
+    - "SPY"
+    - "AAPL"
+    - "JPM"
+    - "GLD"
+    - "BTC-USD"
+    - "ETH-USD"
+  benchmark_vix: "^VIX"
+  start_date: "2005-01-01"
+  end_date: null  # null = today
+  risk_free_ticker: "^IRX"  # 13-week T-bill
+
+models:
+  garch:
+    p: 1
+    q: 1
+    distribution: "t"  # Student-t innovations
+    variants:
+      - "GARCH"
+      - "EGARCH"
+      - "GJR-GARCH"
+      - "FIGARCH"
+
+  har_rv:
+    horizons:
+      daily: 1
+      weekly: 5
+      monthly: 22
+
+forecasting:
+  oos_fraction: 0.3          # 30% out-of-sample
+  min_window: 500            # minimum estimation window (trading days)
+  horizons: [1, 5, 22]       # forecast horizons in days
+  window_type: "expanding"   # "expanding" or "rolling"
+  rolling_window: 1000       # if rolling
+
+evaluation:
+  loss_functions: ["MSE", "QLIKE", "MAE"]
+  dm_test_alpha: 0.05
+  mcs_alpha: 0.10
+  newey_west_lags: 10
+
+strategies:
+  vol_target:
+    target_annual_vol: 0.15   # 15% annualized
+    max_leverage: 2.0
+    rebalance_freq: "daily"
+  vrp:
+    lookback_iv: 22           # days for IV average
+    signal_threshold: 0.0     # VRP threshold for trade
+
+display:
+  theme: "plotly_dark"
+  chart_height: 500
+  chart_width: 900
